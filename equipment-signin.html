@@ -1,0 +1,324 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="Equipment Sign">
+    <title>Equipment Sign In/Out</title>
+    <link rel="manifest" href="manifest.json">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .container {
+            background: white;
+            border-radius: 20px;
+            padding: 30px;
+            max-width: 500px;
+            width: 100%;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+        }
+
+        h1 {
+            color: #333;
+            margin-bottom: 10px;
+            font-size: 24px;
+            text-align: center;
+        }
+
+        .subtitle {
+            color: #666;
+            text-align: center;
+            margin-bottom: 30px;
+            font-size: 14px;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            color: #333;
+            font-weight: 500;
+            font-size: 14px;
+        }
+
+        select, input[type="text"], input[type="number"] {
+            width: 100%;
+            padding: 12px 15px;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            font-size: 16px;
+            transition: border-color 0.3s;
+            -webkit-appearance: none;
+            appearance: none;
+        }
+
+        select {
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath fill='%23333' d='M6 9L1 4h10z'/%3E%3C/svg%3E");
+            background-repeat: no-repeat;
+            background-position: right 15px center;
+            padding-right: 40px;
+        }
+
+        select:focus, input:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .radio-group {
+            display: flex;
+            gap: 15px;
+            margin-top: 8px;
+        }
+
+        .radio-option {
+            flex: 1;
+        }
+
+        .radio-option input[type="radio"] {
+            display: none;
+        }
+
+        .radio-option label {
+            display: block;
+            padding: 12px;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s;
+            margin: 0;
+        }
+
+        .radio-option input[type="radio"]:checked + label {
+            background: #667eea;
+            color: white;
+            border-color: #667eea;
+        }
+
+        .button-group {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            margin-top: 30px;
+        }
+
+        button {
+            padding: 15px;
+            border: none;
+            border-radius: 10px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .btn-signin {
+            background: #10b981;
+            color: white;
+        }
+
+        .btn-signin:hover {
+            background: #059669;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(16, 185, 129, 0.3);
+        }
+
+        .btn-signout {
+            background: #ef4444;
+            color: white;
+        }
+
+        .btn-signout:hover {
+            background: #dc2626;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(239, 68, 68, 0.3);
+        }
+
+        .status {
+            margin-top: 20px;
+            padding: 15px;
+            border-radius: 10px;
+            text-align: center;
+            font-weight: 500;
+            display: none;
+        }
+
+        .status.success {
+            background: #d1fae5;
+            color: #065f46;
+            display: block;
+        }
+
+        .status.error {
+            background: #fee2e2;
+            color: #991b1b;
+            display: block;
+        }
+
+        .config-notice {
+            background: #fef3c7;
+            color: #92400e;
+            padding: 15px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            font-size: 13px;
+            line-height: 1.5;
+        }
+
+        .config-notice strong {
+            display: block;
+            margin-bottom: 5px;
+        }
+
+        @media (max-width: 480px) {
+            .container {
+                padding: 20px;
+            }
+
+            h1 {
+                font-size: 20px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>📋 Equipment Sign In/Out</h1>
+        <p class="subtitle">Track your equipment usage</p>
+
+        <div class="config-notice" id="configNotice">
+            <strong>⚙️ Setup Required:</strong>
+            Please update the SCRIPT_URL variable in the code with your Google Apps Script web app URL to enable data tracking.
+        </div>
+
+        <form id="equipmentForm">
+            <div class="form-group">
+                <label for="equipmentType">Equipment Type</label>
+                <select id="equipmentType" required>
+                    <option value="">Select equipment type...</option>
+                    <option value="CMS Board">CMS Board</option>
+                    <option value="Arrow Board">Arrow Board</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label for="equipmentNumber">Equipment Number</label>
+                <input type="text" id="equipmentNumber" placeholder="Enter equipment number" required>
+            </div>
+
+            <div class="form-group">
+                <label>Job Type</label>
+                <div class="radio-group">
+                    <div class="radio-option">
+                        <input type="radio" id="jobType" name="jobType" value="Job" required>
+                        <label for="jobType">Job</label>
+                    </div>
+                    <div class="radio-option">
+                        <input type="radio" id="rentalType" name="jobType" value="Rental" required>
+                        <label for="rentalType">Rental</label>
+                    </div>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label for="workOrder">Work Order Number</label>
+                <input type="number" id="workOrder" placeholder="Enter work order number" required>
+            </div>
+
+            <div class="button-group">
+                <button type="button" class="btn-signin" onclick="submitForm('Sign In')">Sign In</button>
+                <button type="button" class="btn-signout" onclick="submitForm('Sign Out')">Sign Out</button>
+            </div>
+        </form>
+
+        <div class="status" id="status"></div>
+    </div>
+
+    <script>
+        // ⚠️ IMPORTANT: Replace this URL with your Google Apps Script web app URL
+        const SCRIPT_URL = 'https://script.google.com/a/macros/rowtrafficcontrol.com/s/AKfycbzQfAqimm8-VNEjK_2ladgXNBt9Oz-JQjpo2dzZPyLiKY5a_kHgDipHyDDbN5IHkb074g/exec';
+
+        function submitForm(action) {
+            const form = document.getElementById('equipmentForm');
+            
+            if (!form.checkValidity()) {
+                form.reportValidity();
+                return;
+            }
+
+            const equipmentType = document.getElementById('equipmentType').value;
+            const equipmentNumber = document.getElementById('equipmentNumber').value;
+            const jobType = document.querySelector('input[name="jobType"]:checked').value;
+            const workOrder = document.getElementById('workOrder').value;
+
+            const data = {
+                timestamp: new Date().toISOString(),
+                action: action,
+                equipmentType: equipmentType,
+                equipmentNumber: equipmentNumber,
+                jobType: jobType,
+                workOrder: workOrder
+            };
+
+            if (SCRIPT_URL === 'YOUR_GOOGLE_APPS_SCRIPT_URL_HERE') {
+                showStatus('Please configure the Google Apps Script URL first. Check the setup instructions.', 'error');
+                return;
+            }
+
+            showStatus('Submitting...', 'success');
+
+            fetch(SCRIPT_URL, {
+                method: 'POST',
+                mode: 'no-cors',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify(data)
+            })
+            .then(() => {
+                showStatus(`${action} successful! Equipment ${equipmentNumber} logged.`, 'success');
+                form.reset();
+                setTimeout(() => {
+                    document.getElementById('status').style.display = 'none';
+                }, 3000);
+            })
+            .catch(error => {
+                showStatus('Error submitting form. Please check your connection.', 'error');
+                console.error('Error:', error);
+            });
+        }
+
+        function showStatus(message, type) {
+            const statusDiv = document.getElementById('status');
+            statusDiv.textContent = message;
+            statusDiv.className = 'status ' + type;
+        }
+
+        // Check if script URL is configured
+        window.addEventListener('load', function() {
+            if (SCRIPT_URL !== 'YOUR_GOOGLE_APPS_SCRIPT_URL_HERE') {
+                document.getElementById('configNotice').style.display = 'none';
+            }
+        });
+    </script>
+</body>
+</html>
